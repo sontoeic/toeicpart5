@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>ETS 2019 — Luyện thi TOEIC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2440;
+    --ink-soft:#2B3660;
+    --parchment:#F7F4EC;
+    --parchment-dim:#EFEAE0;
+    --slate:#5B6478;
+    --amber:#D9A02C;
+    --amber-soft:#F3E3BB;
+    --correct:#3F8F5F;
+    --correct-bg:#E5F3EA;
+    --incorrect:#C4573F;
+    --incorrect-bg:#FBEAE5;
+    --line: rgba(27,36,64,0.12);
+    --shadow: 0 18px 40px -20px rgba(27,36,64,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 12% -10%, rgba(217,160,44,0.18), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(63,143,95,0.10), transparent 40%);
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color: var(--ink);
+    padding: 28px 20px 40px;
+  }
+  .app{ max-width: 1180px; margin: 0 auto; }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:22px; color: var(--parchment); gap:12px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Fraunces', serif; font-weight:600; font-size:22px; }
+  .brand .mark{
+    width:30px;height:30px;border-radius:8px;
+    background: linear-gradient(150deg, var(--amber), #b9791c);
+    display:flex;align-items:center;justify-content:center; font-size:15px; color:var(--ink); font-weight:700;
+  }
+  .topbar-right{ display:flex; align-items:center; gap:10px; }
+  .close-btn, .manage-btn{
+    background:none;border:none;color:rgba(247,244,236,0.75);
+    font-size:14px; display:flex;align-items:center;gap:6px;cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .manage-btn{
+    background: rgba(247,244,236,0.1); border:1px solid rgba(247,244,236,0.18);
+    padding:8px 14px; border-radius:999px; font-weight:500;
+  }
+  .manage-btn:hover, .close-btn:hover{ color: var(--parchment); }
+  .counter{ font-family:'IBM Plex Mono', monospace; font-size:13px; color: rgba(247,244,236,0.55); }
+
+  .stat-strip{
+    display:flex; align-items:center; justify-content:space-between;
+    background: rgba(247,244,236,0.06); border: 1px solid rgba(247,244,236,0.12);
+    border-radius: 14px; padding: 10px 16px; margin-bottom: 18px;
+  }
+  .modes{ display:flex; gap:8px; }
+  .mode-chip{
+    display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px;
+    background: rgba(247,244,236,0.08); color: rgba(247,244,236,0.75);
+    font-size:13px; font-weight:500; border:1px solid rgba(247,244,236,0.1);
+  }
+  .xp-pill{
+    background: var(--amber-soft); color:#7a5510; font-family:'IBM Plex Mono', monospace;
+    font-weight:600; font-size:13px; padding:7px 14px; border-radius:999px; display:flex;align-items:center;gap:6px;
+  }
+
+  .progress-row{ display:flex; align-items:center; gap:16px; margin-bottom:16px; padding: 0 4px; color: var(--parchment); }
+  .qnum-badge{
+    width:34px;height:34px;border-radius:10px; background: var(--amber); color:var(--ink);
+    display:flex;align-items:center;justify-content:center; font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:15px;
+  }
+  .progress-track{ flex:1; height:6px; background: rgba(247,244,236,0.15); border-radius:999px; overflow:hidden; }
+  .progress-fill{ height:100%; background: linear-gradient(90deg, var(--amber), #eec46a); border-radius:999px; transition: width .4s ease; }
+  .score-tag{ display:flex; align-items:center; gap:6px; font-size:13px; color: rgba(247,244,236,0.75); font-family:'IBM Plex Mono', monospace; }
+
+  .grid{ display:grid; grid-template-columns: 1.55fr 1fr; gap: 22px; }
+  @media (max-width: 880px){ .grid{ grid-template-columns: 1fr; } }
+
+  .card{
+    background: var(--parchment); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 34px 34px 26px; min-height: 480px; display:flex; flex-direction:column;
+  }
+
+  .q-eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.08em;
+    text-transform:uppercase; color: var(--slate); margin-bottom:14px;
+  }
+  .question-text{
+    font-family:'Fraunces', serif; font-size: 26px; line-height:1.45; font-weight:500;
+    color: var(--ink); margin: 0 0 26px;
+  }
+  .question-text .blank{ display:inline-block; min-width:64px; border-bottom:2.5px solid var(--amber); }
+
+  .options{ display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
+  .option{
+    display:flex; align-items:center; gap:14px; border:1.5px solid var(--line);
+    background:#fff; border-radius:13px; padding:14px 18px; cursor:pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .option:hover{ border-color: var(--amber); }
+  .option .letter{
+    width:30px;height:30px;flex:none; border-radius:9px; background: var(--parchment-dim);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13px; color: var(--slate);
+  }
+  .option .word{ font-size:16px; color:var(--ink); font-weight:500; }
+  .option.selected{ border-color: var(--ink); background: #EEF0F8; }
+  .option.selected .letter{ background: var(--ink); color:#fff; }
+  .option.correct{ border-color: var(--correct); background: var(--correct-bg); }
+  .option.correct .letter{ background: var(--correct); color:#fff; }
+  .option.incorrect{ border-color: var(--incorrect); background: var(--incorrect-bg); }
+  .option.incorrect .letter{ background: var(--incorrect); color:#fff; }
+  .option.disabled{ cursor:default; }
+
+  .check-btn{
+    margin-top:auto; width:100%; border:none; border-radius:13px; padding:15px;
+    font-family:'Inter',sans-serif; font-size:15.5px; font-weight:600;
+    background: var(--parchment-dim); color: var(--slate);
+    display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .check-btn.ready{ background: var(--ink); color: var(--parchment); }
+  .check-btn.ready:hover{ background: var(--ink-soft); }
+  .check-btn.next{ background: var(--amber); color: var(--ink); }
+  .check-btn.next:hover{ background:#c99522; }
+  .check-btn:disabled{ opacity:0.55; cursor:not-allowed; }
+
+  .panel{
+    background: var(--parchment); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 30px; min-height: 480px; display:flex; flex-direction:column; position:relative; overflow:hidden;
+  }
+  .panel::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background: linear-gradient(90deg, var(--amber), var(--correct)); opacity:0; transition: opacity .2s ease;
+  }
+  .panel.has-answer::before{ opacity:1; }
+  .panel-empty{ margin:auto; text-align:center; color: var(--slate); max-width: 260px; }
+  .panel-empty .icon{
+    width:52px;height:52px;border-radius:50%; border:1.5px dashed rgba(91,100,120,0.4);
+    display:flex;align-items:center;justify-content:center; margin: 0 auto 16px; font-size:22px; color: rgba(91,100,120,0.5);
+  }
+  .panel-empty p{ font-size:14.5px; line-height:1.6; margin:0; }
+
+  .verdict{
+    display:none; align-items:center; gap:10px; font-family:'Fraunces', serif; font-weight:600; font-size:19px;
+    padding-bottom:16px; margin-bottom:18px; border-bottom: 1px dashed var(--line);
+  }
+  .verdict.show{ display:flex; }
+  .verdict .stamp{
+    width:32px;height:32px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:16px; color:#fff; flex:none;
+  }
+  .verdict.correct{ color: var(--correct); }
+  .verdict.correct .stamp{ background: var(--correct); }
+  .verdict.incorrect{ color: var(--incorrect); }
+  .verdict.incorrect .stamp{ background: var(--incorrect); }
+
+  .panel-body{ display:none; flex-direction:column; gap:20px; }
+  .panel-body.show{ display:flex; }
+  .p-section .p-label{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase;
+    letter-spacing:0.08em; color: var(--slate); margin-bottom:8px;
+  }
+  .p-section .p-content{ font-size:15px; line-height:1.65; color: var(--ink); }
+  .p-section .p-content.vn{ font-style:italic; color: var(--ink-soft); }
+  .vocab-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .vocab-list li{ background:#fff; border:1px solid var(--line); border-radius:11px; padding:10px 14px; font-size:14px; }
+  .vocab-list .vw{ font-weight:700; color: var(--ink); }
+  .vocab-list .vt{ color: var(--slate); }
+
+  .navstrip{
+    display:flex; align-items:center; gap:8px; margin-top:22px;
+    background: rgba(247,244,236,0.06); border:1px solid rgba(247,244,236,0.12); border-radius:14px; padding:10px 12px;
+  }
+  .nav-scroll{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; flex:1; }
+  .nav-scroll::-webkit-scrollbar{ display:none; }
+  .nav-arrow{
+    background:none; border:none; color: rgba(247,244,236,0.6); cursor:pointer; padding:6px;
+    flex:none; display:flex; align-items:center; justify-content:center;
+  }
+  .nav-arrow:hover{ color: var(--parchment); }
+  .navdot{
+    flex:none; width:32px;height:32px;border-radius:9px; border:none; cursor:pointer;
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; font-weight:600;
+    background: rgba(247,244,236,0.08); color: rgba(247,244,236,0.55);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .navdot.current{ background: var(--amber); color: var(--ink); }
+  .navdot.answered-correct{ background: rgba(63,143,95,0.35); color:#d7f0dd; }
+  .navdot.answered-incorrect{ background: rgba(196,87,63,0.35); color:#fbdcd3; }
+
+  /* ---- Manage view ---- */
+  .manage-card{
+    background: var(--parchment); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 30px 34px; display:none; flex-direction:column; gap:22px;
+  }
+  .manage-card.show{ display:flex; }
+  .manage-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .manage-head h2{ font-family:'Fraunces', serif; font-size:22px; margin:0; color:var(--ink); }
+  .manage-head .sub{ font-size:13px; color:var(--slate); margin-top:4px; }
+  .btn{
+    border:none; border-radius:11px; padding:11px 18px; font-family:'Inter',sans-serif;
+    font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:7px;
+  }
+  .btn-primary{ background: var(--ink); color: var(--parchment); }
+  .btn-primary:hover{ background: var(--ink-soft); }
+  .btn-ghost{ background: var(--parchment-dim); color: var(--ink); }
+  .btn-ghost:hover{ background:#e5ded0; }
+  .btn-danger{ background: var(--incorrect-bg); color: var(--incorrect); }
+  .btn-danger:hover{ background:#f6d5cb; }
+  .btn-sm{ padding:8px 12px; font-size:12.5px; border-radius:9px; }
+
+  .qlist{ display:flex; flex-direction:column; gap:10px; }
+  .qlist-item{
+    background:#fff; border:1px solid var(--line); border-radius:13px; padding:14px 16px;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  }
+  .qlist-item .qtext{ font-size:14.5px; color:var(--ink); line-height:1.5; }
+  .qlist-item .qtag{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--slate);
+    text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; display:block;
+  }
+  .qlist-actions{ display:flex; gap:6px; flex:none; }
+
+  .form-wrap{ display:none; flex-direction:column; gap:16px; }
+  .form-wrap.show{ display:flex; }
+  .field label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:11.5px; text-transform:uppercase;
+    letter-spacing:0.06em; color:var(--slate); margin-bottom:6px;
+  }
+  .field input[type=text], .field textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-family:'Inter',sans-serif; font-size:14.5px; color:var(--ink); background:#fff;
+  }
+  .field textarea{ resize:vertical; min-height:56px; }
+  .field input:focus, .field textarea:focus{ outline:none; border-color:var(--amber); }
+  .opt-row{ display:flex; align-items:center; gap:10px; }
+  .opt-row input[type=radio]{ accent-color: var(--correct); flex:none; width:18px;height:18px; }
+  .opt-row .letter-badge{
+    width:26px;height:26px;border-radius:8px; background:var(--parchment-dim); color:var(--slate);
+    font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:12px;
+    display:flex;align-items:center;justify-content:center; flex:none;
+  }
+  .vocab-row{ display:flex; gap:8px; }
+  .vocab-row input{ flex:1; }
+  .form-actions{ display:flex; justify-content:flex-end; gap:10px; padding-top:6px; border-top:1px dashed var(--line); }
+  .hint{ font-size:12.5px; color:var(--slate); }
+
+  /* ---- Results view ---- */
+  .results-card{
+    background: var(--parchment); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 48px 34px; display:none; flex-direction:column; align-items:center; text-align:center; gap:10px;
+  }
+  .results-card.show{ display:flex; }
+  .score-ring{
+    width:160px; height:160px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background: conic-gradient(var(--amber) calc(var(--pct)*1%), var(--parchment-dim) 0);
+    margin-bottom: 14px; position:relative;
+  }
+  .score-ring::before{
+    content:""; position:absolute; inset:12px; border-radius:50%; background: var(--parchment);
+  }
+  .score-ring .pct{
+    position:relative; font-family:'Fraunces', serif; font-size:34px; font-weight:600; color:var(--ink);
+  }
+  .score-ring .lbl{ position:relative; font-size:11px; color:var(--slate); font-family:'IBM Plex Mono', monospace; text-transform:uppercase; }
+  .results-title{ font-family:'Fraunces', serif; font-size:24px; font-weight:600; margin: 4px 0 2px; }
+  .results-sub{ color:var(--slate); font-size:14.5px; margin-bottom: 20px; }
+  .results-stats{ display:flex; gap:14px; margin-bottom:26px; flex-wrap:wrap; justify-content:center; }
+  .rstat{
+    background:#fff; border:1px solid var(--line); border-radius:13px; padding:14px 22px; min-width:110px;
+  }
+  .rstat .n{ font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:20px; }
+  .rstat.rc .n{ color: var(--correct); }
+  .rstat.ri .n{ color: var(--incorrect); }
+  .rstat .l{ font-size:11.5px; color:var(--slate); margin-top:2px; }
+  .results-actions{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+
+  /* ---- Review view ---- */
+  .review-card{
+    background: var(--parchment); border-radius: 20px; box-shadow: var(--shadow);
+    padding: 30px 34px; display:none; flex-direction:column; gap:18px;
+  }
+  .review-card.show{ display:flex; }
+  .review-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .review-head h2{ font-family:'Fraunces', serif; font-size:22px; margin:0; }
+  .review-item{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  .review-item .rtop{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .review-badge{
+    width:26px;height:26px;border-radius:8px; display:flex;align-items:center;justify-content:center;
+    font-size:13px; color:#fff; flex:none;
+  }
+  .review-badge.ok{ background: var(--correct); }
+  .review-badge.no{ background: var(--incorrect); }
+  .review-num{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--slate); text-transform:uppercase; letter-spacing:.05em; }
+  .review-q{ font-family:'Fraunces', serif; font-size:17px; margin: 0 0 12px; line-height:1.5; }
+  .review-opts{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .review-opt{
+    display:flex; align-items:center; gap:10px; border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; font-size:14px;
+  }
+  .review-opt .letter{
+    width:22px;height:22px;border-radius:6px; background:var(--parchment-dim); color:var(--slate);
+    font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:700; display:flex;align-items:center;justify-content:center; flex:none;
+  }
+  .review-opt.correct{ border-color:var(--correct); background:var(--correct-bg); }
+  .review-opt.correct .letter{ background:var(--correct); color:#fff; }
+  .review-opt.incorrect{ border-color:var(--incorrect); background:var(--incorrect-bg); }
+  .review-opt.incorrect .letter{ background:var(--incorrect); color:#fff; }
+  .review-detail{ font-size:13.5px; color:var(--ink-soft); line-height:1.6; border-top:1px dashed var(--line); padding-top:10px; }
+  .review-detail b{ color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button class="close-btn" onclick="alert('Đây là bản xem trước — nút Đóng không có tác dụng thoát thật.')">✕ Đóng</button>
+    <div class="brand"><span class="mark">📘</span> ETS 2019</div>
+    <div class="topbar-right">
+      <button class="manage-btn" id="manageToggle">🔒 Quản lý câu hỏi</button>
+      <div class="counter" id="totalCounter">0 câu hỏi</div>
+    </div>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="quizView">
+    <div class="stat-strip">
+      <div class="modes">
+        <div class="mode-chip">⏱ Timed</div>
+        <div class="mode-chip">⚡ Speed</div>
+      </div>
+      <div class="xp-pill">⚡ 10 XP</div>
+    </div>
+
+    <div class="progress-row">
+      <div class="qnum-badge" id="qNumBadge">1</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="score-tag">⭐ <span id="scoreTag">0%</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="q-eyebrow" id="qEyebrow">Câu 1 · Từ vựng</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsWrap"></div>
+        <button class="check-btn" id="checkBtn" disabled>✓ Kiểm tra</button>
+      </div>
+
+      <div class="panel" id="panel">
+        <div class="panel-empty" id="panelEmpty">
+          <div class="icon">☆</div>
+          <p>Chọn đáp án để xem phần giải thích, dịch nghĩa và từ vựng tại đây.</p>
+        </div>
+        <div class="verdict" id="verdict">
+          <div class="stamp" id="verdictStamp"></div>
+          <span id="verdictText"></span>
+        </div>
+        <div class="panel-body" id="panelBody">
+          <div class="p-section">
+            <div class="p-label">Dịch câu</div>
+            <div class="p-content vn" id="translationText"></div>
+          </div>
+          <div class="p-section">
+            <div class="p-label">Giải thích</div>
+            <div class="p-content" id="explanationText"></div>
+          </div>
+          <div class="p-section">
+            <div class="p-label">Từ vựng liên quan</div>
+            <ul class="vocab-list" id="vocabList"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="navstrip">
+      <button class="nav-arrow" onclick="scrollNav(-1)">&#10094;</button>
+      <div class="nav-scroll" id="navScroll"></div>
+      <button class="nav-arrow" onclick="scrollNav(1)">&#10095;</button>
+    </div>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div class="results-card" id="resultsCard">
+    <div class="score-ring" id="scoreRing" style="--pct:0">
+      <div class="pct" id="resultsPct">0%</div>
+      <div class="lbl">Điểm số</div>
+    </div>
+    <div class="results-title" id="resultsTitle">Hoàn thành bài thi!</div>
+    <div class="results-sub" id="resultsSub">Bạn đã trả lời xong toàn bộ câu hỏi.</div>
+    <div class="results-stats">
+      <div class="rstat rc"><div class="n" id="resCorrect">0</div><div class="l">Câu đúng</div></div>
+      <div class="rstat ri"><div class="n" id="resIncorrect">0</div><div class="l">Câu sai</div></div>
+      <div class="rstat"><div class="n" id="resTotal">0</div><div class="l">Tổng số câu</div></div>
+    </div>
+    <div class="results-actions">
+      <button class="btn btn-primary" id="reviewBtn">📝 Xem lại các câu đã thi</button>
+      <button class="btn btn-ghost" id="retakeBtn">↻ Làm lại từ đầu</button>
+    </div>
+  </div>
+
+  <!-- REVIEW VIEW -->
+  <div class="review-card" id="reviewCard">
+    <div class="review-head">
+      <h2>Xem lại bài làm</h2>
+      <button class="btn btn-ghost" id="backToResultsBtn">← Quay lại kết quả</button>
+    </div>
+    <div id="reviewList"></div>
+  </div>
+
+  <!-- MANAGE VIEW -->
+  <div class="manage-card" id="manageCard">
+    <div class="manage-head">
+      <div>
+        <h2>Quản lý câu hỏi</h2>
+        <div class="sub" id="manageSub">Chỉ người có mã PIN quản trị mới chỉnh sửa được ngân hàng đề này. Mỗi lượt thi sẽ random 30 câu từ kho.</div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" id="changePinBtn">Đổi mã PIN</button>
+        <button class="btn btn-ghost" id="backToQuizBtn">← Quay lại làm bài</button>
+        <button class="btn btn-primary" id="newQuestionBtn">+ Thêm câu hỏi</button>
+      </div>
+    </div>
+
+    <div class="qlist" id="qlist"></div>
+
+    <div class="form-wrap" id="formWrap">
+      <div class="field">
+        <label>Câu hỏi (dùng ___ để đánh dấu chỗ trống)</label>
+        <textarea id="f_text" placeholder="Ví dụ: The manager asked us to ___ the report by Friday."></textarea>
+      </div>
+      <div class="field">
+        <label>Chủ đề / nhãn</label>
+        <input type="text" id="f_tag" placeholder="Ví dụ: Từ vựng — Word Family">
+      </div>
+      <div class="field">
+        <label>4 đáp án — chọn nút tròn cho đáp án đúng</label>
+        <div id="f_options" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="field">
+        <label>Dịch câu (tiếng Việt)</label>
+        <textarea id="f_translation" placeholder="Bản dịch của câu hỏi..."></textarea>
+      </div>
+      <div class="field">
+        <label>Giải thích</label>
+        <textarea id="f_explanation" placeholder="Vì sao đáp án đó đúng, các đáp án khác sai ở đâu..."></textarea>
+      </div>
+      <div class="field">
+        <label>Từ vựng liên quan</label>
+        <div id="f_vocab" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <button class="btn btn-ghost btn-sm" id="addVocabBtn" style="margin-top:8px; width:fit-content;">+ Thêm từ vựng</button>
+      </div>
+      <div class="form-actions">
+        <span class="hint" id="formHint"></span>
+        <button class="btn btn-ghost" id="cancelFormBtn">Hủy</button>
+        <button class="btn btn-primary" id="saveFormBtn">Lưu câu hỏi</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SAMPLE_QUESTIONS = [
+  {
+    text: "Ms. Suto claims that important market trends become ___ with the use of data analysis.",
+    options: [{letter:"A",word:"predict"},{letter:"B",word:"prediction"},{letter:"C",word:"predictable"},{letter:"D",word:"predictably"}],
+    correct: 2,
+    tag: "Từ vựng — Word Family",
+    translation: "Bà Suto khẳng định rằng các xu hướng thị trường quan trọng trở nên dễ dự đoán hơn khi sử dụng phân tích dữ liệu.",
+    explanation: "Sau động từ 'become' cần một tính từ để bổ nghĩa cho chủ ngữ 'trends'. 'Predictable' (có thể dự đoán được) là tính từ phù hợp.",
+    vocab: [{w:"predict (v)", t:"dự đoán"},{w:"predictable (adj)", t:"có thể dự đoán được"},{w:"prediction (n)", t:"lời dự đoán"}]
+  },
+  {
+    text: "All employees are required to submit their expense reports ___ the end of each month.",
+    options: [{letter:"A",word:"by"},{letter:"B",word:"at"},{letter:"C",word:"in"},{letter:"D",word:"on"}],
+    correct: 0,
+    tag: "Ngữ pháp — Giới từ",
+    translation: "Tất cả nhân viên phải nộp báo cáo chi phí trước cuối mỗi tháng.",
+    explanation: "'By' được dùng để chỉ hạn chót (deadline) — phải hoàn thành trước hoặc vào thời điểm đó.",
+    vocab: [{w:"by (prep)", t:"trước, không muộn hơn"},{w:"expense report (n)", t:"báo cáo chi phí"},{w:"submit (v)", t:"nộp"}]
+  },
+  {
+    text: "The new manufacturing process is expected to ___ production costs by nearly 20 percent.",
+    options: [{letter:"A",word:"reduce"},{letter:"B",word:"reduction"},{letter:"C",word:"reduced"},{letter:"D",word:"reducing"}],
+    correct: 0,
+    tag: "Ngữ pháp — Dạng động từ",
+    translation: "Quy trình sản xuất mới được kỳ vọng sẽ giảm chi phí sản xuất gần 20%.",
+    explanation: "Sau 'to' cần một động từ nguyên mẫu. 'Reduce' là dạng đúng.",
+    vocab: [{w:"reduce (v)", t:"giảm"},{w:"be expected to", t:"được kỳ vọng sẽ"},{w:"manufacturing (n)", t:"sản xuất"}]
+  }
+];
+
+const Q_KEY = 'toeic-questions-v1';
+const PIN_KEY = 'toeic-admin-pin-v1';
+const SHARED = true; // question bank + admin pin are shared with everyone who opens this link
+const EXAM_SIZE = 30; // number of random questions per exam attempt
+
+let ALL_QUESTIONS = [];  // full question bank (what the admin manages)
+let QUESTIONS = [];      // the random 30 picked for the current exam attempt
+let current = 0;
+let selected = null;
+let checked = false;
+let answers = [];      // {selected, correct} | null, per question — this test attempt
+let editingIndex = null;
+let adminUnlocked = false; // resets on page reload; re-enter PIN each new session
+
+const els = {};
+['qNumBadge','qEyebrow','questionText','optionsWrap','checkBtn','progressFill','scoreTag',
+ 'totalCounter','navScroll','panelEmpty','panel','verdict','verdictStamp','verdictText',
+ 'panelBody','translationText','explanationText','vocabList','quizView','manageCard','qlist',
+ 'formWrap','manageToggle','backToQuizBtn','newQuestionBtn','f_text','f_tag','f_options',
+ 'f_translation','f_explanation','f_vocab','addVocabBtn','saveFormBtn','cancelFormBtn','formHint',
+ 'changePinBtn','resultsCard','scoreRing','resultsPct','resultsTitle','resultsSub','resCorrect',
+ 'resIncorrect','resTotal','reviewBtn','retakeBtn','reviewCard','reviewList','backToResultsBtn','manageSub']
+ .forEach(id => els[id] = document.getElementById(id));
+
+/* ---------- STORAGE ---------- */
+async function loadQuestions(){
+  try{
+    const res = await window.storage.get(Q_KEY, SHARED);
+    ALL_QUESTIONS = (res && res.value) ? JSON.parse(res.value) : SAMPLE_QUESTIONS.slice();
+    if(!res || !res.value) await saveQuestions();
+  }catch(e){
+    ALL_QUESTIONS = SAMPLE_QUESTIONS.slice();
+    try{ await saveQuestions(); }catch(e2){ console.error('Storage unavailable', e2); }
+  }
+  startNewExamAttempt();
+}
+async function saveQuestions(){
+  try{ await window.storage.set(Q_KEY, JSON.stringify(ALL_QUESTIONS), SHARED); }
+  catch(e){ console.error('Không lưu được câu hỏi', e); }
+}
+
+/* Pick a fresh random set of EXAM_SIZE questions from the full bank for a new attempt */
+function pickRandomQuestions(){
+  const pool = ALL_QUESTIONS.slice();
+  for(let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.min(EXAM_SIZE, pool.length));
+}
+function startNewExamAttempt(){
+  QUESTIONS = pickRandomQuestions();
+  answers = Array(QUESTIONS.length).fill(null);
+  current = 0;
+  els.totalCounter.textContent = QUESTIONS.length + ' / ' + ALL_QUESTIONS.length + ' câu (ngẫu nhiên)';
+}
+async function getAdminPin(){
+  try{
+    const res = await window.storage.get(PIN_KEY, SHARED);
+    return (res && res.value) ? res.value : null;
+  }catch(e){ return null; }
+}
+async function setAdminPin(pin){
+  try{ await window.storage.set(PIN_KEY, pin, SHARED); }
+  catch(e){ console.error('Không lưu được mã PIN', e); }
+}
+
+/* ---------- VIEW SWITCHING ---------- */
+function hideAllViews(){
+  els.quizView.style.display = 'none';
+  els.manageCard.classList.remove('show');
+  els.resultsCard.classList.remove('show');
+  els.reviewCard.classList.remove('show');
+}
+function showQuizView(){
+  hideAllViews();
+  els.quizView.style.display = 'block';
+}
+
+/* ---------- QUIZ RENDER ---------- */
+function buildNav(){
+  els.navScroll.innerHTML = '';
+  QUESTIONS.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'navdot';
+    b.textContent = i+1;
+    b.onclick = () => goTo(i);
+    els.navScroll.appendChild(b);
+  });
+  updateNav();
+}
+function updateNav(){
+  const dots = els.navScroll.querySelectorAll('.navdot');
+  dots.forEach((d, i) => {
+    d.classList.remove('current','answered-correct','answered-incorrect');
+    if(answers[i] && answers[i].correct === true) d.classList.add('answered-correct');
+    else if(answers[i] && answers[i].correct === false) d.classList.add('answered-incorrect');
+    if(i === current) d.classList.add('current');
+  });
+}
+function scrollNav(dir){ els.navScroll.scrollBy({left: dir*120, behavior:'smooth'}); }
+
+function renderQuestion(){
+  if(QUESTIONS.length === 0){
+    els.questionText.textContent = 'Chưa có câu hỏi nào. Người quản trị cần thêm câu hỏi trước.';
+    els.optionsWrap.innerHTML = '';
+    els.checkBtn.disabled = true;
+    return;
+  }
+  const q = QUESTIONS[current];
+  selected = null;
+  checked = false;
+
+  els.qNumBadge.textContent = current+1;
+  els.qEyebrow.textContent = `Câu ${current+1} / ${QUESTIONS.length} · ${q.tag || 'TOEIC'}`;
+  els.questionText.innerHTML = (q.text || '').replace('___', '<span class="blank">&nbsp;</span>');
+
+  els.optionsWrap.innerHTML = '';
+  (q.options || []).forEach((opt, i) => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.innerHTML = `<div class="letter">${opt.letter}</div><div class="word">${opt.word}</div>`;
+    el.onclick = () => selectOption(i);
+    els.optionsWrap.appendChild(el);
+  });
+
+  els.checkBtn.textContent = '✓ Kiểm tra';
+  els.checkBtn.className = 'check-btn';
+  els.checkBtn.disabled = true;
+
+  els.panelEmpty.style.display = 'flex';
+  els.panel.classList.remove('has-answer');
+  els.verdict.classList.remove('show','correct','incorrect');
+  els.panelBody.classList.remove('show');
+
+  const pct = Math.round((current / QUESTIONS.length) * 100);
+  els.progressFill.style.width = pct + '%';
+  refreshScoreTag();
+  updateNav();
+}
+
+function refreshScoreTag(){
+  const answeredSoFar = answers.filter(a => a !== null).length;
+  const correctSoFar = answers.filter(a => a && a.correct === true).length;
+  els.scoreTag.textContent = answeredSoFar ? Math.round((correctSoFar/answeredSoFar)*100) + '%' : '100%';
+}
+
+function selectOption(i){
+  if(checked) return;
+  selected = i;
+  [...els.optionsWrap.children].forEach((el, idx) => el.classList.toggle('selected', idx === i));
+  els.checkBtn.disabled = false;
+  els.checkBtn.classList.add('ready');
+}
+
+function showResult(){
+  if(selected === null) return;
+  const q = QUESTIONS[current];
+  checked = true;
+  const isCorrect = selected === q.correct;
+  answers[current] = {selected, correct: isCorrect};
+
+  [...els.optionsWrap.children].forEach((el, idx) => {
+    el.classList.add('disabled');
+    el.onclick = null;
+    if(idx === q.correct) el.classList.add('correct');
+    else if(idx === selected) el.classList.add('incorrect');
+  });
+
+  els.panelEmpty.style.display = 'none';
+  els.panel.classList.add('has-answer');
+  els.verdict.classList.add('show', isCorrect ? 'correct' : 'incorrect');
+  els.verdictStamp.textContent = isCorrect ? '✓' : '✕';
+  els.verdictText.textContent = isCorrect ? 'Chính xác!' : 'Chưa đúng';
+
+  els.translationText.textContent = q.translation || '—';
+  els.explanationText.textContent = q.explanation || '—';
+  els.vocabList.innerHTML = '';
+  (q.vocab || []).forEach(v => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="vw">${v.w}</span> — <span class="vt">${v.t}</span>`;
+    els.vocabList.appendChild(li);
+  });
+  els.panelBody.classList.add('show');
+
+  els.checkBtn.textContent = current < QUESTIONS.length - 1 ? 'Câu tiếp theo →' : '🏁 Xem kết quả';
+  els.checkBtn.className = 'check-btn next';
+  els.checkBtn.disabled = false;
+
+  refreshScoreTag();
+  const pct = Math.round(((current+1) / QUESTIONS.length) * 100);
+  els.progressFill.style.width = pct + '%';
+  updateNav();
+}
+
+function goTo(i){ current = i; renderQuestion(); }
+
+els.checkBtn.addEventListener('click', () => {
+  if(QUESTIONS.length === 0) return;
+  if(!checked){
+    showResult();
+  } else if(current < QUESTIONS.length - 1){
+    goTo(current+1);
+  } else {
+    showResults();
+  }
+});
+
+/* ---------- RESULTS VIEW ---------- */
+function showResults(){
+  hideAllViews();
+  els.resultsCard.classList.add('show');
+
+  const total = QUESTIONS.length;
+  const correct = answers.filter(a => a && a.correct === true).length;
+  const answeredCount = answers.filter(a => a !== null).length;
+  const incorrect = answeredCount - correct;
+  const pct = total ? Math.round((correct/total)*100) : 0;
+
+  els.scoreRing.style.setProperty('--pct', pct);
+  els.resultsPct.textContent = pct + '%';
+  els.resCorrect.textContent = correct;
+  els.resIncorrect.textContent = incorrect;
+  els.resTotal.textContent = total;
+
+  let title = 'Hoàn thành bài thi!';
+  let sub = 'Bạn đã trả lời xong toàn bộ câu hỏi.';
+  if(pct === 100){ title = 'Xuất sắc! 🎉'; sub = 'Bạn trả lời đúng tất cả các câu.'; }
+  else if(pct >= 80){ title = 'Rất tốt! 👏'; sub = 'Chỉ còn vài câu cần xem lại thôi.'; }
+  else if(pct >= 50){ title = 'Khá ổn!'; sub = 'Xem lại phần giải thích để cải thiện thêm nhé.'; }
+  else{ title = 'Cần luyện tập thêm'; sub = 'Xem lại từng câu để hiểu rõ hơn các điểm ngữ pháp và từ vựng.'; }
+  els.resultsTitle.textContent = title;
+  els.resultsSub.textContent = sub;
+}
+
+els.reviewBtn.addEventListener('click', showReview);
+els.backToResultsBtn.addEventListener('click', () => { hideAllViews(); els.resultsCard.classList.add('show'); });
+els.retakeBtn.addEventListener('click', () => {
+  startNewExamAttempt(); // draws a brand new random 30 from the bank
+  showQuizView();
+  buildNav();
+  renderQuestion();
+});
+
+/* ---------- REVIEW VIEW ---------- */
+function showReview(){
+  hideAllViews();
+  els.reviewCard.classList.add('show');
+  els.reviewList.innerHTML = '';
+
+  QUESTIONS.forEach((q, i) => {
+    const a = answers[i];
+    const wasAnswered = !!a;
+    const isCorrect = wasAnswered && a.correct;
+
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.style.marginBottom = '14px';
+
+    let optsHtml = '';
+    (q.options || []).forEach((opt, oi) => {
+      let cls = '';
+      if(oi === q.correct) cls = 'correct';
+      else if(wasAnswered && oi === a.selected) cls = 'incorrect';
+      optsHtml += `<div class="review-opt ${cls}"><div class="letter">${opt.letter}</div><div>${opt.word}</div></div>`;
+    });
+
+    item.innerHTML = `
+      <div class="rtop">
+        <div class="review-badge ${wasAnswered ? (isCorrect ? 'ok':'no') : 'no'}">${wasAnswered ? (isCorrect ? '✓' : '✕') : '—'}</div>
+        <div class="review-num">Câu ${i+1} · ${q.tag || 'TOEIC'}</div>
+      </div>
+      <div class="review-q">${(q.text||'').replace('___','_____')}</div>
+      <div class="review-opts">${optsHtml}</div>
+      <div class="review-detail"><b>Dịch:</b> ${q.translation || '—'}<br><b>Giải thích:</b> ${q.explanation || '—'}</div>
+    `;
+    els.reviewList.appendChild(item);
+  });
+}
+
+/* ---------- ADMIN / MANAGE VIEW ---------- */
+els.manageToggle.addEventListener('click', async () => {
+  if(adminUnlocked){ showManage(); return; }
+  const existingPin = await getAdminPin();
+  if(!existingPin){
+    const chosen = prompt('Thiết lập lần đầu: nhập mã PIN bạn muốn dùng để quản lý câu hỏi (chỉ mình bạn nên biết mã này):');
+    if(!chosen) return;
+    await setAdminPin(chosen.trim());
+    adminUnlocked = true;
+    showManage();
+    return;
+  }
+  const entered = prompt('Nhập mã PIN quản trị để chỉnh sửa câu hỏi:');
+  if(entered === null) return;
+  if(entered.trim() === existingPin){
+    adminUnlocked = true;
+    showManage();
+  } else {
+    alert('Sai mã PIN. Bạn chỉ có thể làm bài thi, không thể chỉnh sửa câu hỏi.');
+  }
+});
+
+els.changePinBtn.addEventListener('click', async () => {
+  const current = await getAdminPin();
+  const oldEntered = prompt('Nhập mã PIN hiện tại để xác nhận:');
+  if(oldEntered === null) return;
+  if(oldEntered.trim() !== current){ alert('Sai mã PIN hiện tại.'); return; }
+  const newPin = prompt('Nhập mã PIN mới:');
+  if(!newPin) return;
+  await setAdminPin(newPin.trim());
+  alert('Đã đổi mã PIN thành công.');
+});
+
+function showManage(){
+  hideAllViews();
+  els.manageCard.classList.add('show');
+  renderQlist();
+  els.formWrap.classList.remove('show');
+}
+els.backToQuizBtn.addEventListener('click', () => {
+  startNewExamAttempt(); // fresh random 30, in case the bank changed
+  showQuizView();
+  buildNav();
+  renderQuestion();
+});
+
+function renderQlist(){
+  els.qlist.innerHTML = '';
+  const n = ALL_QUESTIONS.length;
+  els.manageSub.textContent = `Ngân hàng đề hiện có ${n} câu. Mỗi lượt thi sẽ random ${Math.min(EXAM_SIZE,n)} câu từ kho này.`;
+  if(ALL_QUESTIONS.length === 0){
+    els.qlist.innerHTML = '<div class="hint">Chưa có câu hỏi nào trong ngân hàng đề.</div>';
+    return;
+  }
+  ALL_QUESTIONS.forEach((q, i) => {
+    const item = document.createElement('div');
+    item.className = 'qlist-item';
+    item.innerHTML = `
+      <div>
+        <span class="qtag">${q.tag || 'TOEIC'} · Câu ${i+1}</span>
+        <div class="qtext">${(q.text||'').replace('___','_____')}</div>
+      </div>
+      <div class="qlist-actions">
+        <button class="btn btn-ghost btn-sm" data-edit="${i}">Sửa</button>
+        <button class="btn btn-danger btn-sm" data-del="${i}">Xóa</button>
+      </div>`;
+    els.qlist.appendChild(item);
+  });
+  els.qlist.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openForm(parseInt(b.dataset.edit)));
+  els.qlist.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteQuestion(parseInt(b.dataset.del)));
+}
+
+async function deleteQuestion(i){
+  if(!confirm('Xóa câu hỏi này khỏi ngân hàng đề?')) return;
+  ALL_QUESTIONS.splice(i,1);
+  await saveQuestions();
+  renderQlist();
+}
+
+function emptyOptions(){ return [{letter:'A',word:''},{letter:'B',word:''},{letter:'C',word:''},{letter:'D',word:''}]; }
+
+function renderOptionInputs(options, correctIdx){
+  els.f_options.innerHTML = '';
+  options.forEach((opt, i) => {
+    const row = document.createElement('div');
+    row.className = 'opt-row';
+    row.innerHTML = `
+      <input type="radio" name="correctOpt" value="${i}" ${i===correctIdx?'checked':''}>
+      <div class="letter-badge">${opt.letter}</div>
+      <input type="text" data-opt="${i}" value="${(opt.word||'').replace(/"/g,'&quot;')}" placeholder="Nội dung đáp án ${opt.letter}" style="flex:1; border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; font-family:'Inter',sans-serif; font-size:14px;">
+    `;
+    els.f_options.appendChild(row);
+  });
+}
+
+function renderVocabInputs(vocab){
+  els.f_vocab.innerHTML = '';
+  (vocab.length ? vocab : [{w:'',t:''}]).forEach(v => addVocabRow(v.w, v.t));
+}
+function addVocabRow(w='', t=''){
+  const row = document.createElement('div');
+  row.className = 'vocab-row';
+  row.innerHTML = `
+    <input type="text" class="voc-w" placeholder="Từ (vd: predict (v))" value="${w.replace(/"/g,'&quot;')}">
+    <input type="text" class="voc-t" placeholder="Nghĩa (vd: dự đoán)" value="${t.replace(/"/g,'&quot;')}">
+    <button class="btn btn-ghost btn-sm" type="button" onclick="this.parentElement.remove()">✕</button>
+  `;
+  els.f_vocab.appendChild(row);
+}
+els.addVocabBtn.addEventListener('click', () => addVocabRow());
+
+function openForm(index){
+  editingIndex = (index === undefined) ? null : index;
+  const q = editingIndex !== null ? ALL_QUESTIONS[editingIndex] : {
+    text:'', tag:'', options: emptyOptions(), correct:0, translation:'', explanation:'', vocab:[]
+  };
+  els.f_text.value = q.text || '';
+  els.f_tag.value = q.tag || '';
+  els.f_translation.value = q.translation || '';
+  els.f_explanation.value = q.explanation || '';
+  renderOptionInputs(q.options && q.options.length ? q.options : emptyOptions(), q.correct || 0);
+  renderVocabInputs(q.vocab || []);
+  els.formHint.textContent = editingIndex !== null ? `Đang sửa câu ${editingIndex+1}` : 'Câu hỏi mới';
+  els.formWrap.classList.add('show');
+  els.formWrap.scrollIntoView({behavior:'smooth', block:'start'});
+}
+els.newQuestionBtn.addEventListener('click', () => openForm(undefined));
+els.cancelFormBtn.addEventListener('click', () => els.formWrap.classList.remove('show'));
+
+els.saveFormBtn.addEventListener('click', async () => {
+  const text = els.f_text.value.trim();
+  if(!text.includes('___')){ alert('Câu hỏi cần chứa "___" để đánh dấu chỗ trống.'); return; }
+  const optionInputs = [...els.f_options.querySelectorAll('input[type=text]')];
+  const options = optionInputs.map((inp, i) => ({letter: String.fromCharCode(65+i), word: inp.value.trim()}));
+  if(options.some(o => !o.word)){ alert('Vui lòng điền đủ 4 đáp án.'); return; }
+  const correctRadio = els.f_options.querySelector('input[name=correctOpt]:checked');
+  if(!correctRadio){ alert('Vui lòng chọn đáp án đúng.'); return; }
+  const vocab = [...els.f_vocab.querySelectorAll('.vocab-row')].map(row => ({
+    w: row.querySelector('.voc-w').value.trim(),
+    t: row.querySelector('.voc-t').value.trim()
+  })).filter(v => v.w || v.t);
+
+  const question = {
+    text, tag: els.f_tag.value.trim() || 'TOEIC', options,
+    correct: parseInt(correctRadio.value),
+    translation: els.f_translation.value.trim(),
+    explanation: els.f_explanation.value.trim(),
+    vocab
+  };
+
+  if(editingIndex !== null) ALL_QUESTIONS[editingIndex] = question;
+  else ALL_QUESTIONS.push(question);
+
+  await saveQuestions();
+  els.formWrap.classList.remove('show');
+  renderQlist();
+  els.manageSub && (els.manageSub.textContent = '');
+});
+
+/* ---------- INIT ---------- */
+(async function init(){
+  await loadQuestions();
+  buildNav();
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
